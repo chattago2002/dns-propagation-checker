@@ -38,14 +38,15 @@ function recordsCell(item) {
   return h("div", {}, item.records.map(r => h("div", { class: "rec" }, r)));
 }
 
-function icon(match) {
+function icon(match, variant) {
+  if (match === "variant") return h("span", { class: "ic var v-" + variant, title: "Valore " + variant }, variant);
   if (match === true)  return h("span", { class: "ic ok", title: "Allineato" }, "✓");
   if (match === false) return h("span", { class: "ic diff", title: "Risposta diversa" }, "≠");
   return h("span", { class: "ic fail", title: "Nessuna risposta valida" }, "✕");
 }
 
 function rowClass(match) {
-  return match === true ? "ok" : match === false ? "diff" : "fail";
+  return match === true ? "ok" : match === false ? "diff" : match === "variant" ? "variant" : "fail";
 }
 
 function whereCell(r) {
@@ -55,7 +56,7 @@ function whereCell(r) {
 
 function row(item, withWhere) {
   return h("tr", { class: rowClass(item.match) },
-    h("td", { class: "c-ic" }, icon(item.match)),
+    h("td", { class: "c-ic" }, icon(item.match, item.variant)),
     withWhere ? whereCell(item) : h("td", {}, item.name),
     h("td", {}, withWhere ? item.name : "", h("div", { class: "muted ip" }, item.ip)),
     h("td", {}, recordsCell(item)),
@@ -72,23 +73,32 @@ function tableHead(firstCols) {
 
 function renderCard(domain, type, data) {
   const s = data.summary;
-  const pct = s.total ? Math.round(100 * s.propagated / s.total) : 0;
+  const split = !data.auth_consistent;
+  const pct = s.total && !split ? Math.round(100 * s.propagated / s.total) : 0;
   const seg = (n, cls) => h("span", { class: "seg " + cls, style: `width:${100 * n / s.total}%` });
 
-  const expected = data.expected === null
+  const expected = split
+    ? h("div", { class: "expected" },
+        h("strong", {}, "Valori restituiti dai nameserver autoritativi:"),
+        data.variants.map(v => h("div", { class: "variant-line" },
+          h("span", { class: "ic var v-" + v.label }, v.label), " ",
+          h("span", { class: "rec" }, v.value.join("  ·  ")), " ",
+          h("span", { class: "muted" },
+            `(${v.authoritative} nameserver, ${v.resolvers} resolver)`))))
+    : data.expected === null
     ? h("p", { class: "expected muted" }, "Nessuna risposta valida da nessun server.")
     : h("p", { class: "expected" },
         h("strong", {}, data.source === "authoritative" ? "Risposta attesa (nameserver autoritativi): " : "Risposta più diffusa (autoritativi non raggiungibili): "),
         data.expected.join("  ·  "));
 
   const warn = data.auth_consistent ? null
-    : h("p", { class: "warn" }, "⚠ I nameserver autoritativi rispondono in modo diverso tra loro: la zona potrebbe non essere ancora sincronizzata.");
+    : h("p", { class: "warn" }, "⚠ I nameserver autoritativi rispondono in modo diverso tra loro: la zona non è ancora sincronizzata, quindi non esiste una risposta attesa univoca. I resolver sono raggruppati per valore.");
 
   const authBlock = data.authoritative.length
     ? h("details", {}, h("summary", {}, `Nameserver autoritativi (${data.authoritative.length})`),
         h("table", {}, tableHead(["Nameserver"]), h("tbody", {}, data.authoritative.map(a =>
           h("tr", { class: rowClass(a.match) },
-            h("td", { class: "c-ic" }, icon(a.match)),
+            h("td", { class: "c-ic" }, icon(a.match, a.variant)),
             h("td", {}, a.name),
             h("td", {}, h("span", { class: "muted ip" }, a.ip)),
             h("td", {}, recordsCell(a)),
@@ -104,8 +114,12 @@ function renderCard(domain, type, data) {
   for (const region of regions) {
     const items = groups[region];
     const good = items.filter(i => i.match === true).length;
-    body.append(h("tr", { class: "group" + (good === items.length ? " all-ok" : "") },
-      h("td", { colspan: 6 }, `${region} — ${good}/${items.length} allineati`)));
+    const label = split
+      ? [...new Set(items.map(i => i.variant).filter(Boolean))].sort()
+          .map(v => `${v}: ${items.filter(i => i.variant === v).length}`).join(" · ")
+      : `${good}/${items.length} allineati`;
+    body.append(h("tr", { class: "group" + (!split && good === items.length ? " all-ok" : "") },
+      h("td", { colspan: 6 }, `${region} — ${label}`)));
     items.forEach(i => body.append(row(i, true)));
   }
 
@@ -113,23 +127,49 @@ function renderCard(domain, type, data) {
     h("div", { class: "card-head" },
       h("span", { class: "badge" }, type),
       h("strong", {}, domain),
-      h("span", { class: "pct" }, `${pct}% propagato`),
-      h("span", { class: "counts muted" },
-        `${s.propagated} allineati · ${s.different} diversi · ${s.failed} senza risposta`)),
-    h("div", { class: "bar" }, seg(s.propagated, "ok"), seg(s.different, "diff"), seg(s.failed, "fail")),
+      h("span", { class: "pct" }, split ? "Nameserver non coerenti" : `${pct}% propagato`),
+      h("span", { class: "counts muted" }, split
+        ? [...data.variants.map(v => `${v.label}: ${v.resolvers}`), `${s.failed} senza risposta`].join(" · ")
+        : `${s.propagated} allineati · ${s.different} diversi · ${s.failed} senza risposta`)),
+    h("div", { class: "bar" }, split
+      ? [...data.variants.map(v => seg(v.resolvers, "var v-" + v.label)), seg(s.failed, "fail")]
+      : [seg(s.propagated, "ok"), seg(s.different, "diff"), seg(s.failed, "fail")]),
     expected, warn, authBlock,
     h("table", { class: "resolvers" }, tableHead(["Località", "Provider"]), body));
 }
 
+// Esito sintetico per tipo di record, visibile anche a scheda chiusa.
+function typeChip(type, d) {
+  const split = !d.auth_consistent;
+  const s = d.summary;
+  let cls, text;
+  if (split) { cls = "diff"; text = "NS non coerenti"; }
+  else if (!s.total || d.expected === null) { cls = "fail"; text = "nessuna risposta"; }
+  else {
+    const pct = Math.round(100 * s.propagated / s.total);
+    cls = pct === 100 ? "ok" : "diff";
+    text = `${pct}%`;
+  }
+  return h("span", { class: "chip-res " + cls }, h("strong", {}, type), " ", text);
+}
+
+// Ogni dominio è un <details>: si apre e si chiude con click sull'intestazione.
 function renderDomain(entry) {
   const ns = entry.authoritative.map(a => a.name.replace(/\.$/, "")).join(", ");
-  const head = h("div", { class: "domain-head" },
-    h("h2", {}, entry.domain),
+  const head = h("summary", { class: "domain-head" },
+    h("div", { class: "domain-title" },
+      h("h2", {}, entry.domain),
+      h("span", { class: "domain-chips" },
+        Object.entries(entry.types).map(([t, d]) => typeChip(t, d)))),
     h("p", { class: "muted" }, entry.zone
       ? `Zona: ${entry.zone.replace(/\.$/, "")} · NS: ${ns || "non trovati"}`
       : "Zona autoritativa non trovata: il dominio potrebbe non esistere."));
-  return h("div", { class: "domain" }, head,
+  return h("details", { class: "domain", open: "" }, head,
     Object.entries(entry.types).map(([t, d]) => renderCard(entry.domain, t, d)));
+}
+
+function setAllDomains(open) {
+  resultsEl.querySelectorAll(":scope > details.domain").forEach(d => { d.open = open; });
 }
 
 const form = document.getElementById("form");
@@ -139,6 +179,8 @@ const resultsEl = document.getElementById("results");
 const toolbar = document.getElementById("toolbar");
 const onlyIssues = document.getElementById("only-issues");
 
+document.getElementById("open-all").addEventListener("click", () => setAllDomains(true));
+document.getElementById("close-all").addEventListener("click", () => setAllDomains(false));
 onlyIssues.addEventListener("change", () => resultsEl.classList.toggle("only-issues", onlyIssues.checked));
 
 // Ctrl/Cmd+Invio per avviare

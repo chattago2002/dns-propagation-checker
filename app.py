@@ -87,8 +87,14 @@ def parse_domains(text: str) -> list[str]:
 # --------------------------------------------------------------------------
 # Query DNS
 # --------------------------------------------------------------------------
-def query_server(ip: str, domain: str, rtype: str, recursive: bool = True) -> dict:
-    """Invia una query DNS direttamente a `ip` e normalizza la risposta."""
+def query_server(ip: str, domain: str, rtype: str, recursive: bool = True,
+                 zone: dns.name.Name | None = None) -> dict:
+    """Invia una query DNS direttamente a `ip` e normalizza la risposta.
+
+    `zone` è la zona autoritativa del dominio: serve a capire se una catena di
+    CNAME resta dentro la zona dell'utente (gli IP finali vanno confrontati)
+    o punta fuori (es. un CDN: si confronta solo il CNAME).
+    """
     qname = dns.name.from_text(domain)
     rdtype = dns.rdatatype.from_text(rtype)
     msg = dns.message.make_query(qname, rdtype, use_edns=0, payload=4096)
@@ -129,30 +135,52 @@ def query_server(ip: str, domain: str, rtype: str, recursive: bool = True) -> di
                 "records": [], "key": None, "ttl": None, "ms": ms}
 
     records: list[str] = []      # tutto quello che vede l'utente (catena CNAME inclusa)
-    direct: list[str] = []       # solo il record configurato sul nome richiesto
-    cname_direct: list[str] = []
-    ttls = []
+    cname_map: dict = {}         # owner -> target, per seguire la catena
     for rrset in resp.answer:
         if rrset.rdtype == dns.rdatatype.CNAME:
             for rd in rrset:
                 text = f"CNAME → {rd.to_text()}" if rdtype != dns.rdatatype.CNAME else rd.to_text()
                 records.append(text)
-                if rrset.name == qname:
-                    cname_direct.append(rd.to_text().lower())
-                    ttls.append(rrset.ttl)
+                cname_map.setdefault(rrset.name, []).append((rd.target, rrset.ttl))
         elif rrset.rdtype == rdtype:
             for rd in rrset:
                 records.append(rd.to_text())
-                if rrset.name == qname:
-                    direct.append(rd.to_text().lower())
-                    ttls.append(rrset.ttl)
 
-    # Se il nome è un CNAME, la parte "configurata" è il CNAME stesso: gli IP finali
-    # possono variare legittimamente (CDN) e non vanno confrontati.
-    if cname_direct:
-        key = ["CNAME", *sorted(cname_direct)]
+    def rdata_at(owner) -> tuple[list[str], list[int]]:
+        out, ttls = [], []
+        for rrset in resp.answer:
+            if rrset.rdtype == rdtype and rrset.name == owner:
+                out += [rd.to_text().lower() for rd in rrset]
+                ttls.append(rrset.ttl)
+        return out, ttls
+
+    if rdtype == dns.rdatatype.CNAME:
+        # Query esplicita di CNAME: si confronta il CNAME stesso.
+        key, ttls = rdata_at(qname)
+        key.sort()
+    elif qname in cname_map:
+        # Il nome è un CNAME: seguo la catena fino al nome finale.
+        chain = []
+        cur, ttls = qname, []
+        while cur in cname_map and len(chain) < 10:
+            target, ttl = cname_map[cur][0]
+            chain.append(target)
+            ttls.append(ttl)
+            cur = target
+        in_zone = zone is not None and all(t.is_subdomain(zone) for t in chain)
+        if in_zone:
+            # Il target è nella zona dell'utente: il suo valore finale fa parte di ciò
+            # che si sta propagando. Si confrontano gli indirizzi finali, così anche
+            # i resolver che "appiattiscono" il CNAME risultano allineati.
+            final, final_ttls = rdata_at(cur)
+            ttls += final_ttls
+            key = sorted(final) if final else ["CNAME", *sorted(t.to_text().lower() for t in chain)]
+        else:
+            # Target esterno (es. CDN): gli IP finali possono variare legittimamente.
+            key = ["CNAME", chain[0].to_text().lower()]
     else:
-        key = sorted(direct)
+        key, ttls = rdata_at(qname)
+        key.sort()
 
     if not records:
         return {"status": "nodata", "records": [], "key": ["<NODATA>"], "ttl": None, "ms": ms}
@@ -199,9 +227,12 @@ def lookup(domains: list[str], types: list[str], resolvers: list[dict]) -> list[
             for i, r in enumerate(resolvers):
                 jobs.append((d, t, "resolver", i, r["ip"]))
 
+    zones = {d: dns.name.from_text(auth_info[d]["zone"]) if auth_info[d]["zone"] else None
+             for d in domains}
+
     def run(job):
         d, t, kind, _i, ip = job
-        return query_server(ip, d, t, recursive=(kind == "resolver"))
+        return query_server(ip, d, t, recursive=(kind == "resolver"), zone=zones[d])
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
         answers = list(ex.map(run, jobs))
@@ -224,29 +255,52 @@ def lookup(domains: list[str], types: list[str], resolvers: list[dict]) -> list[
 
 
 def summarize(auth: list[dict], res: list[dict]) -> dict:
-    """Decide qual è la risposta attesa e marca ogni resolver come allineato o no."""
+    """Marca ogni resolver come allineato o no rispetto alla risposta attesa.
+
+    Se i nameserver autoritativi concordano, quella è la risposta attesa.
+    Se discordano non esiste una risposta "giusta" da scegliere: si raggruppano
+    i server per valore (A, B, ...) e si mostra quanti resolver sono su ciascuno.
+    """
     def k(item):
         return tuple(item["key"]) if item["key"] is not None else None
 
     auth_keys = Counter(k(a) for a in auth if k(a) is not None)
-    expected, source, auth_consistent = None, None, True
-    if auth_keys:
-        expected, source = auth_keys.most_common(1)[0][0], "authoritative"
-        auth_consistent = len(auth_keys) == 1
-    else:
+    expected, source, auth_consistent, variants = None, None, True, None
+    if len(auth_keys) > 1:
+        auth_consistent = False
+        source = "authoritative"
         res_keys = Counter(k(r) for r in res if k(r) is not None)
-        if res_keys:
-            expected, source = res_keys.most_common(1)[0][0], "majority"
-
-    for item in auth + res:
-        if item["key"] is None:
-            item["match"] = None
+        ordered = sorted(auth_keys, key=lambda v: (-auth_keys[v], -res_keys[v], v))
+        letters = {v: chr(ord("A") + i) for i, v in enumerate(ordered)}
+        for item in auth + res:
+            kk = k(item)
+            item["match"] = None if kk is None else "variant"
+            item["variant"] = letters.get(kk)
+        # resolver con un valore che nessun autoritativo restituisce
+        extra = sorted(v for v in res_keys if v not in letters)
+        for v in extra:
+            letters[v] = chr(ord("A") + len(letters))
+        for item in res:
+            if k(item) is not None:
+                item["variant"] = letters[k(item)]
+        variants = [{"label": letters[v], "value": list(v),
+                     "authoritative": auth_keys.get(v, 0), "resolvers": res_keys.get(v, 0)}
+                    for v in letters]
+        summary = {"total": len(res), "propagated": None, "different": None,
+                   "failed": sum(1 for r in res if r["key"] is None)}
+    else:
+        if auth_keys:
+            expected, source = next(iter(auth_keys)), "authoritative"
         else:
-            item["match"] = (k(item) == expected)
-
-    ok = sum(1 for r in res if r["match"] is True)
-    diff = sum(1 for r in res if r["match"] is False)
-    failed = sum(1 for r in res if r["match"] is None)
+            res_keys = Counter(k(r) for r in res if k(r) is not None)
+            if res_keys:
+                expected, source = res_keys.most_common(1)[0][0], "majority"
+        for item in auth + res:
+            item["match"] = None if item["key"] is None else (k(item) == expected)
+        summary = {"total": len(res),
+                   "propagated": sum(1 for r in res if r["match"] is True),
+                   "different": sum(1 for r in res if r["match"] is False),
+                   "failed": sum(1 for r in res if r["match"] is None)}
     # `key` è un dettaglio interno: non serve al client
     for item in auth + res:
         item.pop("key", None)
@@ -254,9 +308,10 @@ def summarize(auth: list[dict], res: list[dict]) -> dict:
         "expected": list(expected) if expected is not None else None,
         "source": source,
         "auth_consistent": auth_consistent,
+        "variants": variants,
         "authoritative": auth,
         "resolvers": res,
-        "summary": {"total": len(res), "propagated": ok, "different": diff, "failed": failed},
+        "summary": summary,
     }
 
 

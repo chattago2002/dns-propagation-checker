@@ -33,13 +33,16 @@ Poi apri http://127.0.0.1:5055 (porta cambiabile con `--port`). Ctrl/Cmd+Invio n
 - Scegli i tipi di record: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA.
 - Una ricerca richiede di solito 2-4 secondi. I resolver che non rispondono entro 3 s (con un secondo tentativo) risultano "senza risposta".
 - "Mostra solo differenze ed errori" nasconde i resolver allineati.
+- Ogni dominio è una scheda che si apre e si chiude cliccando sull'intestazione, dove resta visibile l'esito per tipo di record. "Apri tutti" e "Chiudi tutti" agiscono su tutte le schede.
 
 ## Cosa significa il risultato
 
 - ✓ allineato: la risposta coincide con quella attesa.
 - ≠ diverso: il resolver risponde, ma con dati diversi. Può essere cache non scaduta (propagazione in corso) oppure una risposta legittimamente variabile (CDN, DNS geografico, round-robin).
 - ✕ senza risposta: timeout, SERVFAIL, REFUSED, risposta troncata senza TCP, ecc.
-- Se il nome è un CNAME, si confronta solo il CNAME configurato, non gli IP finali.
+- Se il nome è un CNAME verso un nome della stessa zona (es. `www` → apex), si confrontano gli indirizzi finali: sono quelli che stai cambiando. I resolver che restituiscono direttamente l'IP senza il CNAME risultano allineati se l'IP coincide.
+- Se il CNAME punta fuori dalla zona (es. un CDN), si confronta solo il CNAME, non gli IP finali.
+- Se i nameserver autoritativi rispondono in modo diverso tra loro (zona non sincronizzata) non viene scelta una risposta attesa: i server e i resolver sono raggruppati per valore (A, B, ...) e non viene calcolata una percentuale.
 
 ## Limiti
 

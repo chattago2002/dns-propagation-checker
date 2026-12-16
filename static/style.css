@@ -33,11 +33,21 @@ button { background: var(--accent); color: #fff; border: 0; padding: 10px 20px; 
 button:disabled { opacity: .6; cursor: progress; }
 #status { color: var(--muted); }
 #status.error { color: var(--fail); font-weight: 600; }
-#toolbar { margin-bottom: 12px; }
+#toolbar { margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+#toolbar[hidden] { display: none; }
+.toolbar-actions { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; }
+button.linkbtn { background: none; color: var(--accent); padding: 0; border-radius: 0; font-weight: 600; font-size: 14px; }
+button.linkbtn:hover { text-decoration: underline; }
 
-.domain { margin-bottom: 28px; }
+.domain { margin: 0 0 18px; background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 0 12px 2px; }
+.domain[open] { padding-bottom: 6px; }
+.domain-head { cursor: pointer; padding: 12px 0 8px; margin: 0; }
 .domain-head h2 { margin: 0; font-size: 20px; }
-.domain-head p { margin: 2px 0 10px; font-size: 13px; }
+.domain-head p { margin: 2px 0 0; font-size: 13px; font-weight: 400; }
+.domain-title { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.domain-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.chip-res { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); }
+.chip-res.ok { color: var(--ok); border-color: var(--ok); } .chip-res.diff { color: var(--diff); border-color: var(--diff); } .chip-res.fail { color: var(--fail); border-color: var(--fail); }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; overflow-x: auto; }
 .card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
 .badge { background: var(--accent); color: #fff; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 6px; }
@@ -63,6 +73,10 @@ tr.fail { background: var(--fail-bg); } tr.fail td:first-child { box-shadow: ins
 tr.group td { background: var(--bg); font-weight: 600; font-size: 13px; padding: 5px 8px; }
 .ic { display: inline-block; width: 20px; text-align: center; font-weight: 700; }
 .ic.ok { color: var(--ok); } .ic.diff { color: var(--diff); } .ic.fail { color: var(--fail); }
+.ic.var { color: #fff; border-radius: 4px; width: 20px; }
+.v-A { background: #2563eb; } .v-B { background: #9333ea; } .v-C { background: #0d9488; } .v-D { background: #be185d; }
+tr.variant td:first-child { box-shadow: inset 3px 0 var(--accent); }
+.variant-line { margin: 3px 0; }
 .flag { font-size: 16px; }
 
 /* Filtro "solo anomalie" */
