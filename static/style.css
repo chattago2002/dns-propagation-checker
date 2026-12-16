@@ -47,6 +47,7 @@ button.linkbtn:hover { text-decoration: underline; }
 .domain-title { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
 .domain-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .chip-res { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); }
+.chip-value { font-size: 12px; word-break: break-all; }
 .chip-res.ok { color: var(--ok); border-color: var(--ok); } .chip-res.diff { color: var(--diff); border-color: var(--diff); } .chip-res.fail { color: var(--fail); border-color: var(--fail); }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; overflow-x: auto; }
 .card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }

@@ -40,6 +40,7 @@ Poi apri http://127.0.0.1:5055 (porta cambiabile con `--port`). Ctrl/Cmd+Invio n
 - ✓ allineato: la risposta coincide con quella attesa.
 - ≠ diverso: il resolver risponde, ma con dati diversi. Può essere cache non scaduta (propagazione in corso) oppure una risposta legittimamente variabile (CDN, DNS geografico, round-robin).
 - ✕ senza risposta: timeout, SERVFAIL, REFUSED, risposta troncata senza TCP, ecc.
+- La percentuale di propagazione è calcolata solo sui resolver che hanno risposto: allineati / (allineati + diversi). I "senza risposta" sono esclusi (es. 66 allineati, 0 diversi, 1 senza risposta = 100%).
 - Se il nome è un CNAME verso un nome della stessa zona (es. `www` → apex), si confrontano gli indirizzi finali: sono quelli che stai cambiando. I resolver che restituiscono direttamente l'IP senza il CNAME risultano allineati se l'IP coincide.
 - Se il CNAME punta fuori dalla zona (es. un CDN), si confronta solo il CNAME, non gli IP finali.
 - Se i nameserver autoritativi rispondono in modo diverso tra loro (zona non sincronizzata) non viene scelta una risposta attesa: i server e i resolver sono raggruppati per valore (A, B, ...) e non viene calcolata una percentuale.

@@ -71,10 +71,16 @@ function tableHead(firstCols) {
     h("th", {}, "Risposta"), h("th", { class: "num" }, "TTL"), h("th", { class: "num" }, "Tempo")));
 }
 
+// Percentuale di propagazione sui soli resolver che hanno risposto (i "senza risposta" sono esclusi).
+function propagationPct(s) {
+  const answered = s.propagated + s.different;
+  return answered ? Math.round(100 * s.propagated / answered) : 0;
+}
+
 function renderCard(domain, type, data) {
   const s = data.summary;
   const split = !data.auth_consistent;
-  const pct = s.total && !split ? Math.round(100 * s.propagated / s.total) : 0;
+  const pct = !split ? propagationPct(s) : 0;
   const seg = (n, cls) => h("span", { class: "seg " + cls, style: `width:${100 * n / s.total}%` });
 
   const expected = split
@@ -87,9 +93,9 @@ function renderCard(domain, type, data) {
             `(${v.authoritative} nameserver, ${v.resolvers} resolver)`))))
     : data.expected === null
     ? h("p", { class: "expected muted" }, "Nessuna risposta valida da nessun server.")
-    : h("p", { class: "expected" },
-        h("strong", {}, data.source === "authoritative" ? "Risposta attesa (nameserver autoritativi): " : "Risposta più diffusa (autoritativi non raggiungibili): "),
-        data.expected.join("  ·  "));
+    : data.source === "authoritative" ? null
+    : h("p", { class: "expected muted" },
+        "Nameserver autoritativi non raggiungibili: il valore indicato in alto è il più diffuso tra i resolver.");
 
   const warn = data.auth_consistent ? null
     : h("p", { class: "warn" }, "⚠ I nameserver autoritativi rispondono in modo diverso tra loro: la zona non è ancora sincronizzata, quindi non esiste una risposta attesa univoca. I resolver sono raggruppati per valore.");
@@ -146,11 +152,17 @@ function typeChip(type, d) {
   if (split) { cls = "diff"; text = "NS non coerenti"; }
   else if (!s.total || d.expected === null) { cls = "fail"; text = "nessuna risposta"; }
   else {
-    const pct = Math.round(100 * s.propagated / s.total);
+    const pct = propagationPct(s);
     cls = pct === 100 ? "ok" : "diff";
     text = `${pct}%`;
   }
-  return h("span", { class: "chip-res " + cls }, h("strong", {}, type), " ", text);
+  const value = !split && d.expected !== null && d.expected.length
+    ? h("span", { class: "rec chip-value" }, d.expected.join("  ·  "))
+    : null;
+  const title = value && d.source !== "authoritative"
+    ? "Valore più diffuso tra i resolver (nameserver autoritativi non raggiungibili)"
+    : value ? "Risposta attesa (nameserver autoritativi)" : null;
+  return h("span", { class: "chip-res " + cls, title }, h("strong", {}, type), " ", text, value && " → ", value);
 }
 
 // Ogni dominio è un <details>: si apre e si chiude con click sull'intestazione.
