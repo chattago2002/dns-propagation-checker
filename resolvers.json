@@ -1,0 +1,538 @@
+[
+ {
+  "name": "Google Public DNS",
+  "ip": "8.8.8.8",
+  "country": "",
+  "city": "",
+  "region": "Globale (anycast)",
+  "anycast": true
+ },
+ {
+  "name": "Cloudflare",
+  "ip": "1.1.1.1",
+  "country": "",
+  "city": "",
+  "region": "Globale (anycast)",
+  "anycast": true
+ },
+ {
+  "name": "Quad9",
+  "ip": "9.9.9.9",
+  "country": "",
+  "city": "",
+  "region": "Globale (anycast)",
+  "anycast": true
+ },
+ {
+  "name": "Cisco OpenDNS",
+  "ip": "208.67.222.222",
+  "country": "",
+  "city": "",
+  "region": "Globale (anycast)",
+  "anycast": true
+ },
+ {
+  "name": "Vercara UltraDNS",
+  "ip": "156.154.70.1",
+  "country": "",
+  "city": "",
+  "region": "Globale (anycast)",
+  "anycast": true
+ },
+ {
+  "name": "AdGuard DNS",
+  "ip": "94.140.14.14",
+  "country": "",
+  "city": "",
+  "region": "Globale (anycast)",
+  "anycast": true
+ },
+ {
+  "name": "Level3 / Lumen",
+  "ip": "4.2.2.1",
+  "country": "US",
+  "city": "",
+  "region": "Nord America",
+  "anycast": true
+ },
+ {
+  "name": "Cogent",
+  "ip": "66.28.0.45",
+  "country": "US",
+  "city": "Washington",
+  "region": "Nord America",
+  "anycast": false
+ },
+ {
+  "name": "CenturyLink",
+  "ip": "205.171.3.65",
+  "country": "US",
+  "city": "Atlanta",
+  "region": "Nord America",
+  "anycast": false
+ },
+ {
+  "name": "Comodo Secure DNS",
+  "ip": "8.26.56.26",
+  "country": "US",
+  "city": "Charlotte",
+  "region": "Nord America",
+  "anycast": false
+ },
+ {
+  "name": "CIRA Canadian Shield",
+  "ip": "149.112.121.10",
+  "country": "CA",
+  "city": "Ottawa",
+  "region": "Nord America",
+  "anycast": false
+ },
+ {
+  "name": "Alestra",
+  "ip": "207.248.224.71",
+  "country": "MX",
+  "city": "Monterrey",
+  "region": "Nord America",
+  "anycast": false
+ },
+ {
+  "name": "Megacable",
+  "ip": "200.52.80.60",
+  "country": "MX",
+  "city": "Città del Messico",
+  "region": "Nord America",
+  "anycast": false
+ },
+ {
+  "name": "Telmex Colombia",
+  "ip": "190.85.62.74",
+  "country": "CO",
+  "city": "Bogotá",
+  "region": "Sud America",
+  "anycast": false
+ },
+ {
+  "name": "America Movil Perù",
+  "ip": "200.62.147.66",
+  "country": "PE",
+  "city": "Trujillo",
+  "region": "Sud America",
+  "anycast": false
+ },
+ {
+  "name": "Entel Chile",
+  "ip": "186.10.94.57",
+  "country": "CL",
+  "city": "Santiago",
+  "region": "Sud America",
+  "anycast": false
+ },
+ {
+  "name": "Claro Brasile",
+  "ip": "200.248.178.54",
+  "country": "BR",
+  "city": "Venâncio Aires",
+  "region": "Sud America",
+  "anycast": false
+ },
+ {
+  "name": "UOL",
+  "ip": "200.221.11.100",
+  "country": "BR",
+  "city": "Barueri",
+  "region": "Sud America",
+  "anycast": false
+ },
+ {
+  "name": "Virgin Media",
+  "ip": "194.168.4.123",
+  "country": "GB",
+  "city": "Reading",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "DNS.WATCH",
+  "ip": "84.200.69.80",
+  "country": "DE",
+  "city": "Francoforte",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Orange",
+  "ip": "90.115.109.242",
+  "country": "FR",
+  "city": "Sainte-Marie-aux-Chênes",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "SFR",
+  "ip": "84.96.26.129",
+  "country": "FR",
+  "city": "Fontenay-sous-Bois",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Xfera / Yoigo",
+  "ip": "212.230.255.1",
+  "country": "ES",
+  "city": "Madrid",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Fastweb",
+  "ip": "213.156.44.184",
+  "country": "IT",
+  "city": "Milano",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Aruba",
+  "ip": "62.149.128.4",
+  "country": "IT",
+  "city": "Arezzo",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Odido",
+  "ip": "87.213.100.113",
+  "country": "NL",
+  "city": "Rotterdam",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Vodafone Libertel",
+  "ip": "85.146.233.162",
+  "country": "NL",
+  "city": "Hoofddorp",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Swisscom",
+  "ip": "195.186.1.110",
+  "country": "CH",
+  "city": "Zurigo",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Init7",
+  "ip": "141.195.95.131",
+  "country": "CH",
+  "city": "Zurigo",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "nemox.net",
+  "ip": "83.137.41.8",
+  "country": "AT",
+  "city": "Innsbruck",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Tele2",
+  "ip": "212.247.176.202",
+  "country": "SE",
+  "city": "Kista",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Eltele",
+  "ip": "81.93.99.230",
+  "country": "NO",
+  "city": "Alta",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "TREX",
+  "ip": "195.140.195.21",
+  "country": "FI",
+  "city": "Tampere",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Orange Polska",
+  "ip": "195.116.52.251",
+  "country": "PL",
+  "city": "Bydgoszcz",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "CZ.NIC ODVR",
+  "ip": "193.17.47.1",
+  "country": "CZ",
+  "city": "Praga",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Euroweb",
+  "ip": "193.226.61.1",
+  "country": "RO",
+  "city": "Bucarest",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "GRNET",
+  "ip": "194.177.210.210",
+  "country": "GR",
+  "city": "Atene",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "NOS",
+  "ip": "195.23.236.90",
+  "country": "PT",
+  "city": "Setúbal",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Ukrtelecom",
+  "ip": "213.179.228.4",
+  "country": "UA",
+  "city": "Leopoli",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Yandex DNS",
+  "ip": "77.88.8.8",
+  "country": "RU",
+  "city": "Mosca",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Teknet",
+  "ip": "31.7.37.37",
+  "country": "TR",
+  "city": "Antalya",
+  "region": "Europa",
+  "anycast": false
+ },
+ {
+  "name": "Partner",
+  "ip": "80.179.255.238",
+  "country": "IL",
+  "city": "Ra'anana",
+  "region": "Medio Oriente",
+  "anycast": false
+ },
+ {
+  "name": "Vodacom",
+  "ip": "41.23.114.42",
+  "country": "ZA",
+  "city": "Durban",
+  "region": "Africa",
+  "anycast": false
+ },
+ {
+  "name": "Gijima",
+  "ip": "196.13.141.10",
+  "country": "ZA",
+  "city": "Johannesburg",
+  "region": "Africa",
+  "anycast": false
+ },
+ {
+  "name": "Safaricom",
+  "ip": "41.139.226.83",
+  "country": "KE",
+  "city": "Nakuru",
+  "region": "Africa",
+  "anycast": false
+ },
+ {
+  "name": "MTN Nigeria",
+  "ip": "197.210.211.1",
+  "country": "NG",
+  "city": "Lagos",
+  "region": "Africa",
+  "anycast": false
+ },
+ {
+  "name": "Alibaba AliDNS",
+  "ip": "223.5.5.5",
+  "country": "CN",
+  "city": "Hangzhou",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "Tencent DNSPod",
+  "ip": "119.29.29.29",
+  "country": "CN",
+  "city": "Guangzhou",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "114DNS",
+  "ip": "114.114.114.114",
+  "country": "CN",
+  "city": "Nanchino",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "Baidu",
+  "ip": "180.76.76.76",
+  "country": "CN",
+  "city": "Pechino",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "So-net",
+  "ip": "210.172.1.251",
+  "country": "JP",
+  "city": "Tokyo",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "NTT Docomo Business",
+  "ip": "219.163.11.226",
+  "country": "JP",
+  "city": "Mihara",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "KT",
+  "ip": "168.126.63.1",
+  "country": "KR",
+  "city": "Seoul",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "LG U+",
+  "ip": "164.124.101.2",
+  "country": "KR",
+  "city": "Seoul",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "Chunghwa Telecom",
+  "ip": "168.95.1.1",
+  "country": "TW",
+  "city": "Taipei",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "TWNIC Quad101",
+  "ip": "101.101.101.101",
+  "country": "TW",
+  "city": "Taipei",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "DigitalOcean (Tiarap)",
+  "ip": "174.138.21.128",
+  "country": "SG",
+  "city": "Singapore",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "Bharti Airtel",
+  "ip": "125.19.19.84",
+  "country": "IN",
+  "city": "Gurugram",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "Vodafone Idea",
+  "ip": "122.15.192.21",
+  "country": "IN",
+  "city": "Mumbai",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "Telkom Indonesia",
+  "ip": "118.98.44.10",
+  "country": "ID",
+  "city": "Giacarta",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "TM Technology",
+  "ip": "218.208.114.28",
+  "country": "MY",
+  "city": "Putrajaya",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "PLDT",
+  "ip": "210.213.218.233",
+  "country": "PH",
+  "city": "Pulilan",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "AWN / 3BB",
+  "ip": "110.164.252.222",
+  "country": "TH",
+  "city": "Bangkok",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "VNPT",
+  "ip": "123.30.27.24",
+  "country": "VN",
+  "city": "Hanoi",
+  "region": "Asia",
+  "anycast": false
+ },
+ {
+  "name": "Telstra Melbourne",
+  "ip": "203.47.150.176",
+  "country": "AU",
+  "city": "Melbourne",
+  "region": "Oceania",
+  "anycast": false
+ },
+ {
+  "name": "Telstra Perth",
+  "ip": "203.54.212.126",
+  "country": "AU",
+  "city": "Perth",
+  "region": "Oceania",
+  "anycast": false
+ },
+ {
+  "name": "Vocus",
+  "ip": "49.255.4.22",
+  "country": "AU",
+  "city": "Sydney",
+  "region": "Oceania",
+  "anycast": false
+ }
+]

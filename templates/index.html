@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DNS Propagation Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>DNS Propagation Checker</h1>
+    <p>Interroga resolver DNS in tutto il mondo e li confronta con i nameserver autoritativi del dominio.</p>
+  </header>
+
+  <main>
+    <form id="form" autocomplete="off">
+      <label for="domains">Domini <small>(uno per riga, massimo {{ max_domains }})</small></label>
+      <textarea id="domains" rows="4" placeholder="esempio.it&#10;www.esempio.it" autofocus></textarea>
+
+      <fieldset>
+        <legend>Tipo di record</legend>
+        {% for t in record_types %}
+        <label class="chip"><input type="checkbox" name="type" value="{{ t }}"{% if t == 'A' %} checked{% endif %}><span>{{ t }}</span></label>
+        {% endfor %}
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" id="go">Controlla propagazione</button>
+        <span id="status" role="status"></span>
+      </div>
+    </form>
+
+    <div id="toolbar" hidden>
+      <label><input type="checkbox" id="only-issues"> Mostra solo differenze ed errori</label>
+    </div>
+    <div id="results"></div>
+  </main>
+
+  <footer>
+    I resolver "anycast" rispondono dal nodo più vicino a te, non da una località fissa.
+    Le località degli altri sono indicative. Elenco modificabile in <code>resolvers.json</code>.
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
